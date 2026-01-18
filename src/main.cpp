@@ -1,18 +1,42 @@
 #include <Arduino.h>
 
-// put function declarations here:
-int myFunction(int, int);
+const int potPin = 18;  // GPIO 18 for potentiometer (analog input)
+const int ledPin = 5;   // GPIO 5 for LED (PWM output)
+
+// LEDC configuration
+const int ledChannel = 0;
+const int freq = 5000;
+const int resolution = 8;
 
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+  // Initialize serial communication
+  Serial.begin(115200);
+  
+  // Setup LEDC for PWM
+  ledcSetup(ledChannel, freq, resolution);
+  ledcAttachPin(ledPin, ledChannel);
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-}
+  int potValue = analogRead(potPin);
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+  // Map the potentiometer value to LED brightness (0-255)
+  int brightness = map(potValue, 0, 4095, 0, 255);
+  
+  // Calculate voltage (assuming 3.3V reference)
+  float voltage = (potValue / 4095.0) * 3.3;
+  
+  // Print readings to serial monitor
+  Serial.print("Pot Value: ");
+  Serial.print(potValue);
+  Serial.print(" | Voltage: ");
+  Serial.print(voltage, 2);  // 2 decimal places
+  Serial.print("V | Brightness: ");
+  Serial.println(brightness);
+  
+  // Set the LED brightness using LEDC PWM
+  ledcWrite(ledChannel, brightness);
+  
+  // Small delay for stability
+  delay(100);  // Increased delay for readable serial output
 }
